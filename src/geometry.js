@@ -19,6 +19,36 @@ export const DEFAULT_OPTIONS = Object.freeze({
   maxApertureDiameter: 3.4
 });
 
+export function normalizeProjectorOptions(options = {}) {
+  const opts = { ...DEFAULT_OPTIONS, ...options };
+  const errors = [];
+  for (const key of ['latitudeDeg', 'lstHours', 'sphereRadius', 'minAltitudeDeg', 'wallThickness', 'minWallThickness', 'minBridgeWeb', 'collarClearance', 'gridPitch', 'apertureReliefMargin', 'bedX', 'bedY', 'diskSegments', 'minApertureDiameter', 'maxApertureDiameter']) {
+    if (!Number.isFinite(opts[key])) errors.push(`${key} must be finite`);
+  }
+  if (errors.length === 0) {
+    if (Math.abs(opts.latitudeDeg) > 89.9) errors.push('latitudeDeg must be within ±89.9 degrees');
+    if (Math.abs(opts.lstHours) > 1e6) errors.push('lstHours must be within ±1000000 hours');
+    if (opts.sphereRadius <= 0) errors.push('sphereRadius must be positive');
+    if (opts.minAltitudeDeg < 0 || opts.minAltitudeDeg >= 85) errors.push('minAltitudeDeg must be in the 0..85 degree range');
+    if (opts.minWallThickness < 2.0) errors.push('minWallThickness must be at least 2.0 mm');
+    if (opts.wallThickness < opts.minWallThickness || opts.wallThickness >= opts.sphereRadius) errors.push('wallThickness must meet the structural minimum and stay below sphereRadius');
+    if (opts.minBridgeWeb < 0) errors.push('minBridgeWeb must be non-negative');
+    if (opts.collarClearance < 0.35) errors.push('collarClearance must be at least 0.35 mm');
+    if (opts.gridPitch < 0.1 || opts.gridPitch > 5) errors.push('gridPitch must be in the 0.1..5 mm range');
+    if (!Number.isInteger(opts.diskSegments) || opts.diskSegments < 16 || opts.diskSegments > 512) errors.push('diskSegments must be an integer in the 16..512 range');
+    if (opts.apertureReliefMargin < 0) errors.push('apertureReliefMargin must be non-negative');
+    if (opts.bedX <= 0 || opts.bedY <= 0) errors.push('bed dimensions must be positive');
+    if (opts.minApertureDiameter < 1.2 || opts.maxApertureDiameter > 3.4 || opts.minApertureDiameter >= opts.maxApertureDiameter) errors.push('aperture diameters must stay ordered within the printable 1.2..3.4 mm range');
+    if (errors.length === 0) {
+      const radiusLimit = opts.sphereRadius * Math.cos((opts.minAltitudeDeg * Math.PI) / 180);
+      if (!(radiusLimit > 0)) errors.push('dome cap radius must be positive');
+      else if (radiusLimit * 2 > Math.min(opts.bedX, opts.bedY)) errors.push('dome footprint exceeds the configured print bed before mesh generation');
+    }
+  }
+  if (errors.length) throw new Error(`Invalid projector options: ${errors.join('; ')}`);
+  return opts;
+}
+
 function keyPoint2(p) {
   return `${Math.round(p[0] * 1e7)},${Math.round(p[1] * 1e7)}`;
 }
@@ -83,7 +113,7 @@ function closestDistanceToSquare(cx, cy, x0, y0, x1, y1) {
 }
 
 function layoutStars(options = {}) {
-  const opts = { ...DEFAULT_OPTIONS, ...options };
+  const opts = normalizeProjectorOptions(options);
   const radiusLimit = opts.sphereRadius * Math.cos((opts.minAltitudeDeg * Math.PI) / 180);
   const rows = [];
   for (const star of STAR_CATALOG) {
@@ -423,7 +453,7 @@ function revolutionProfileMesh(profile, segments = 96, kind = 'collar', angleSpa
 }
 
 export function generateCollarMesh(options = {}) {
-  const opts = { ...DEFAULT_OPTIONS, ...options };
+  const opts = normalizeProjectorOptions(options);
   const teaLightRadius = 19;
   const innerRadius = teaLightRadius + opts.collarClearance;
   const outerRadius = innerRadius + 8.65;

@@ -44,3 +44,19 @@ test('conflicting close apertures are omitted rather than weakening the bridge w
   assert.ok(selection.omitted.length > 0);
   assert.ok(selection.omitted.some((star) => star.omitReason.includes('below dome horizon')));
 });
+
+test('invalid, NaN, and resource-dangerous projector options fail before mesh generation', () => {
+  for (const options of [
+    { latitudeDeg: NaN },
+    { latitudeDeg: 91 },
+    { lstHours: Infinity },
+    { gridPitch: 0 },
+    { diskSegments: 0 },
+    { sphereRadius: NaN },
+    { wallThickness: NaN },
+    { collarClearance: -1 }
+  ]) {
+    assert.throws(() => selectPrintableApertures(options), /Invalid projector options/);
+  }
+  assert.throws(() => generateCollarMesh({ collarClearance: NaN }), /collarClearance must be finite|Invalid projector options/);
+});

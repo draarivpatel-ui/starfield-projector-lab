@@ -10,7 +10,6 @@
   <main class="shell">
     <header>
       <div>
-        <p class="eyebrow">Offline parametric planetarium studio</p>
         <h1>Starfield Pinhole-Aperture Projector Dome Lab</h1>
       </div>
       <p class="safety"><strong>LED tea-light only.</strong> Never use a candle or open flame.</p>
@@ -30,6 +29,7 @@
         <input id="lightz" type="number" min="0" max="80" step="1" value="8">
       </label>
       <label class="check"><input id="sticks" type="checkbox" checked> constellation stick figures</label>
+      <div id="formError" class="form-error" role="alert" aria-live="polite"></div>
       <button id="exportStl" type="button">Export parametric STL files</button>
       <button id="exportSvg" type="button">Export SVG mask/gores</button>
     </section>
@@ -39,11 +39,11 @@
     <section class="canvases">
       <figure>
         <figcaption>Dome aperture plan</figcaption>
-        <canvas id="domeCanvas" width="760" height="760"></canvas>
+        <canvas id="domeCanvas" width="760" height="760" role="img" aria-label="Plan view of printable star apertures on the projector dome"></canvas>
       </figure>
       <figure>
         <figcaption>Ceiling projection preview</figcaption>
-        <canvas id="ceilingCanvas" width="760" height="760"></canvas>
+        <canvas id="ceilingCanvas" width="760" height="760" role="img" aria-label="Geometric ceiling projection preview for the selected star field"></canvas>
       </figure>
     </section>
 

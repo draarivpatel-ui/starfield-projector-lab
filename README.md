@@ -52,7 +52,7 @@ Stars below the selected dome horizon, or stars whose apertures would violate sp
 
 ## OpenSCAD
 
-The parametric reference model is at `scad/starfield_projector_dome.scad`. It embeds the same catalog and implements the RA/Dec → Alt/Az transform directly in OpenSCAD. Set `render_part` to `dome`, `collar`, or `assembly`, and edit `observer_latitude` and `local_sidereal_time` as needed. The verified manufacturing artifacts should be exported with the Node generator because it performs deterministic aperture-spacing selection and mesh validation.
+The parametric reference model is at `scad/starfield_projector_dome.scad`. It embeds the same catalog and implements the RA/Dec → Alt/Az transform directly in OpenSCAD. Set `render_part` to `dome`, `collar`, or `assembly`, and edit `observer_latitude` and `local_sidereal_time` as needed. Use the Node generator for publication artifacts because it performs deterministic aperture-spacing selection and mesh validation.
 
 ## Project layout
 

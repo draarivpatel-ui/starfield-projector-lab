@@ -12,7 +12,7 @@ This guide is a **CAD-render-only draft**. Do not publish wording or images that
 
 ## Project summary
 
-Build a spherical-cap planetarium dome whose perforated star field is generated from a real bright-star catalog. Each star's J2000 right ascension and declination is transformed into altitude and azimuth for a configurable observer latitude and local sidereal time. Visual magnitude is mapped monotonically to printable pinhole-aperture diameters from 1.2 mm to 3.4 mm. The result is a watertight LED-lit dome with a separate snap-fit-style baffle collar for a common 38 mm LED tea-light.
+Build a spherical-cap planetarium dome whose perforated star field is generated from a real bright-star catalog. Each star's J2000 right ascension and declination is transformed into altitude and azimuth for a configurable observer latitude and local sidereal time. Visual magnitude is mapped monotonically to printable pinhole-aperture diameters from 1.2 mm to 3.4 mm. The computational result is a watertight LED-compatible dome model with a separate snap-fit-style baffle collar for a common 38 mm LED tea-light.
 
 The project is deliberately parametric: changing latitude or LST changes which catalog stars are above the dome horizon and where their apertures appear.
 

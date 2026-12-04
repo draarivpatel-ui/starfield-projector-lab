@@ -12,14 +12,38 @@ const ui = {
   dome: document.querySelector('#domeCanvas'),
   ceilingCanvas: document.querySelector('#ceilingCanvas'),
   exportStl: document.querySelector('#exportStl'),
-  exportSvg: document.querySelector('#exportSvg')
+  exportSvg: document.querySelector('#exportSvg'),
+  formError: document.querySelector('#formError')
 };
 
-function params() {
-  return {
-    latitudeDeg: Number(ui.latitude.value),
-    lstHours: Number(ui.lst.value)
+function readValidatedParams() {
+  const errors = [];
+  const numberField = (input, label, min, max) => {
+    const raw = input.value.trim();
+    const value = Number(raw);
+    const invalid = raw === '' || !Number.isFinite(value) || value < min || value > max;
+    input.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+    if (invalid) errors.push(`${label} must be a finite number from ${min} to ${max}.`);
+    return value;
   };
+  const latitudeDeg = numberField(ui.latitude, 'Observer latitude', -89.9, 89.9);
+  const lstHours = numberField(ui.lst, 'Local sidereal time', -1000000, 1000000);
+  const ceilingZ = numberField(ui.ceiling, 'Ceiling height', 500, 6000);
+  const lightZ = numberField(ui.lightz, 'LED point height', 0, 80);
+  if (Number.isFinite(ceilingZ) && Number.isFinite(lightZ) && lightZ >= ceilingZ) {
+    ui.lightz.setAttribute('aria-invalid', 'true');
+    errors.push('LED point height must be below the ceiling height.');
+  }
+  if (errors.length) throw new Error(errors.join(' '));
+  return { latitudeDeg, lstHours, ceilingZ, lightZ };
+}
+
+function showFormError(error) {
+  ui.formError.textContent = error.message;
+}
+
+function clearFormError() {
+  ui.formError.textContent = '';
 }
 
 function resizeCanvas(canvas) {
@@ -110,12 +134,12 @@ function drawDome(selection) {
   ctx.restore();
 }
 
-function projectionRows(selection) {
+function projectionRows(selection, view) {
   const opts = selection.options;
   const R = opts.sphereRadius;
   const rimZ = R * Math.sin((opts.minAltitudeDeg * Math.PI) / 180);
-  const ceilingZ = Number(ui.ceiling.value);
-  const lightZ = Number(ui.lightz.value);
+  const ceilingZ = view.ceilingZ;
+  const lightZ = view.lightZ;
   return selection.apertures.map((star) => {
     const z = Math.sqrt(Math.max(0, R * R - star.x * star.x - star.y * star.y)) - rimZ;
     const dz = z - lightZ;
@@ -125,8 +149,8 @@ function projectionRows(selection) {
   }).filter((star) => star.projected && Number.isFinite(star.px) && Number.isFinite(star.py));
 }
 
-function drawCeiling(selection) {
-  const rows = projectionRows(selection);
+function drawCeiling(selection, view) {
+  const rows = projectionRows(selection, view);
   const { ctx, size } = clear(ui.ceilingCanvas);
   if (!rows.length) {
     ctx.restore();
@@ -180,9 +204,25 @@ function drawCeiling(selection) {
 }
 
 function render() {
-  const selection = selectPrintableApertures(params());
+  let view;
+  try {
+    view = readValidatedParams();
+    clearFormError();
+  } catch (error) {
+    showFormError(error);
+    ui.stats.innerHTML = '';
+    return;
+  }
+  let selection;
+  try {
+    selection = selectPrintableApertures(view);
+  } catch (error) {
+    showFormError(error);
+    ui.stats.innerHTML = '';
+    return;
+  }
   drawDome(selection);
-  const projected = drawCeiling(selection);
+  const projected = drawCeiling(selection, view);
   ui.stats.innerHTML = '';
   const stats = [
     `${selection.apertures.length} printable apertures`,
@@ -245,8 +285,13 @@ for (const input of [ui.latitude, ui.lst, ui.ceiling, ui.lightz, ui.sticks]) inp
 window.addEventListener('resize', render);
 
 ui.exportSvg.addEventListener('click', () => {
-  const svg = exportDomeSvg(params());
-  download(new Blob([svg], { type: 'image/svg+xml' }), 'dome-gore-aperture-mask.svg');
+  try {
+    const svg = exportDomeSvg(readValidatedParams());
+    clearFormError();
+    download(new Blob([svg], { type: 'image/svg+xml' }), 'dome-gore-aperture-mask.svg');
+  } catch (error) {
+    showFormError(error);
+  }
 });
 
 ui.exportStl.addEventListener('click', async () => {
@@ -254,7 +299,7 @@ ui.exportStl.addEventListener('click', async () => {
   ui.exportStl.textContent = 'Generating watertight meshes…';
   await new Promise((resolve) => setTimeout(resolve, 30));
   try {
-    const options = params();
+    const options = readValidatedParams();
     const dome = generateDomeMesh(options);
     const collar = generateCollarMesh(options);
     const constraints = validateDesignConstraints(dome);
