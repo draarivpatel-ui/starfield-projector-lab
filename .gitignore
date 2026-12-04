@@ -1,0 +1,6 @@
+node_modules/
+dist/*.stl
+dist/*.svg
+dist/verification-report.json
+.DS_Store
+Thumbs.db

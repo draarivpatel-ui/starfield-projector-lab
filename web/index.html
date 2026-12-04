@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Starfield Projector Dome Lab</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">Offline parametric planetarium studio</p>
+        <h1>Starfield Pinhole-Aperture Projector Dome Lab</h1>
+      </div>
+      <p class="safety"><strong>LED tea-light only.</strong> Never use a candle or open flame.</p>
+    </header>
+
+    <section class="controls" aria-label="projector parameters">
+      <label>Observer latitude °
+        <input id="latitude" type="number" min="-89.9" max="89.9" step="0.1" value="40">
+      </label>
+      <label>Local sidereal time h
+        <input id="lst" type="number" min="0" max="24" step="0.1" value="5.5">
+      </label>
+      <label>Ceiling height mm
+        <input id="ceiling" type="number" min="500" max="6000" step="50" value="2400">
+      </label>
+      <label>LED point height mm
+        <input id="lightz" type="number" min="0" max="80" step="1" value="8">
+      </label>
+      <label class="check"><input id="sticks" type="checkbox" checked> constellation stick figures</label>
+      <button id="exportStl" type="button">Export parametric STL files</button>
+      <button id="exportSvg" type="button">Export SVG mask/gores</button>
+    </section>
+
+    <section class="stats" id="stats" aria-live="polite"></section>
+
+    <section class="canvases">
+      <figure>
+        <figcaption>Dome aperture plan</figcaption>
+        <canvas id="domeCanvas" width="760" height="760"></canvas>
+      </figure>
+      <figure>
+        <figcaption>Ceiling projection preview</figcaption>
+        <canvas id="ceilingCanvas" width="760" height="760"></canvas>
+      </figure>
+    </section>
+
+    <details>
+      <summary>Model notes and honesty statement</summary>
+      <p>This studio performs deterministic geometric previews only. It does not claim that a physical print has been manufactured or tested. Apertures below the configurable dome horizon or too close to another aperture are omitted and reported rather than silently distorted.</p>
+    </details>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
